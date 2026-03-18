@@ -1,0 +1,12 @@
+[project]
+name = "arduino-ocr"
+version = "0.1.0"
+description = "OpenCV camera application to display your face"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "msgpack>=1.1.1",
+    "opencv-python>=4.5.0",
+    "pyserial>=3.5",
+    "pytesseract>=0.3.13",
+]
