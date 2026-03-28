@@ -257,20 +257,60 @@ def select_word_menu(img_path):
 # --- กล้อง capture ---
 def capture_image():
     cap = cv2.VideoCapture(0)
-    if not os.path.exists("input_images"): os.makedirs("input_images")
+
+    # ✅ เช็คว่ากล้องเปิดได้จริง
+    if not cap.isOpened():
+        print(f"{Color.RED}Error: ไม่พบกล้อง หรือกล้องถูกใช้งานอยู่!{Color.END}")
+        return False
+
+    if not os.path.exists("input_images"):
+        os.makedirs("input_images")
+
+    save_path = "input_images/captured_frame.jpg"
+    print(f"{Color.CYAN}Camera Ready — กด [S] ถ่ายภาพ | [Q] ยกเลิก{Color.END}")
+
     while True:
         ret, frame = cap.read()
-        cv2.imshow("Capture (Press 's')", frame)
+
+        # ✅ เช็คว่าอ่าน Frame ได้
+        if not ret or frame is None:
+            print(f"{Color.RED}Error: อ่าน Frame ไม่ได้!{Color.END}")
+            break
+
+        # ✅ วาด Text บอก Control บนหน้าต่างกล้อง
+        display = frame.copy()
+        cv2.putText(display, "S : Capture",
+                    (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+        cv2.putText(display, "Q : Cancel",
+                    (10, 65), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
+
+        cv2.imshow("Camera Capture", display)
         key = cv2.waitKey(1) & 0xFF
-        if key == ord('s'):
-            cv2.imwrite("input_images/captured_frame.jpg", frame)
+
+        # ✅ กด S หรือ s → บันทึก
+        if key in [ord('s'), ord('S')]:
+            cv2.imwrite(save_path, frame)
+
+            # แสดง "CAPTURED!" 1 วิ
+            cv2.putText(display, "CAPTURED!",
+                        (10, 110), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 3)
+            cv2.imshow("Camera Capture", display)
+            cv2.waitKey(1000)
+
             cap.release()
             cv2.destroyAllWindows()
+            print(f"{Color.GREEN}✔ บันทึกภาพแล้ว: {save_path}{Color.END}")
             return True
-        elif key == ord('q'): break
+
+        # ✅ กด Q หรือ q → ยกเลิก พร้อม feedback
+        elif key in [ord('q'), ord('Q')]:
+            print(f"{Color.YELLOW}ยกเลิกการถ่ายภาพ (กลับเมนูหลัก){Color.END}")
+            break
+
     cap.release()
     cv2.destroyAllWindows()
     return False
+
 
 # --- Main Menu ---
 def main():
