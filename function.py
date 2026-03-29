@@ -3,7 +3,7 @@ import pytesseract
 import serial
 import time
 import os
-import threading   # ✅ เพิ่ม
+import threading
 
 # --- การตั้งค่าสีใน Terminal ---
 class Color:
@@ -32,7 +32,7 @@ except Exception as e:
     print(f"{Color.RED}Can't connect to Serial: {e} (Simulation Mode){Color.END}")
 
 # # ============================================
-# # ✅ Thread อ่าน Response จาก ESP32
+# #    Thread อ่าน Response จาก ESP32
 # #    ข้อความที่ Arduino Serial.print() จะขึ้น
 # #    ใน Python Terminal โดยอัตโนมัติ
 # # ============================================
@@ -53,13 +53,13 @@ except Exception as e:
 
 def send_to_esp(val_byte):
     if ser and ser.is_open:
-        msg = f"LED:{val_byte}\n"   # ✅ เปลี่ยนจาก raw byte → string + \n
+        msg = f"LED:{val_byte}\n"
         ser.write(msg.encode())
         ser.flush()
 
 def send_to_lcd(line1, line2=""):
     msg = f"LCD:{line1}|{line2}\n"
-    print(f"{Color.CYAN}  [LCD TX] {repr(msg)}{Color.END}")   # ✅ แสดงว่าส่งอะไร
+    print(f"{Color.CYAN}  [LCD TX] {repr(msg)}{Color.END}")
     if ser and ser.is_open:
         ser.write(msg.encode('utf-8'))
         ser.flush()
@@ -86,7 +86,7 @@ def print_lcd_preview(line1, line2):
     print(f"  └──────────────────┘{Color.END}")
 
 # ============================================
-# ✅ ทดสอบ LCD โดยตรง (ไม่ต้องทำ AND/OR)
+#    ทดสอบ LCD โดยตรง (ไม่ต้องทำ AND/OR)
 # ============================================
 def test_lcd():
     print(f"\n{Color.YELLOW}=== LCD Test ==={Color.END}")
@@ -139,7 +139,7 @@ def logic_panel(selected_msg):
             test_lcd()
 
         # ============================================
-        # ✅ Stream — LCD แสดงทีละตัวพร้อม LED
+        #    Stream — LCD แสดงทีละตัวพร้อม LED
         # ============================================
         elif choice == '-1':
             print(f"{Color.CYAN}Streaming characters to ESP32...{Color.END}")
@@ -160,7 +160,7 @@ def logic_panel(selected_msg):
             print(f"{Color.GREEN}Finished.{Color.END}")
 
         # ============================================
-        # ✅ เลือกตัวอักษร — LED + LCD พร้อมกัน
+        #    เลือกตัวอักษร — LED + LCD พร้อมกัน
         # ============================================
         elif choice.isdigit() and 1 <= int(choice) <= len(selected_msg):
             slot_a = selected_msg[int(choice) - 1]
@@ -258,7 +258,7 @@ def select_word_menu(img_path):
 def capture_image():
     cap = cv2.VideoCapture(0)
 
-    # ✅ เช็คว่ากล้องเปิดได้จริง
+    #   เช็คว่ากล้องเปิดได้จริง
     if not cap.isOpened():
         print(f"{Color.RED}Error: ไม่พบกล้อง หรือกล้องถูกใช้งานอยู่!{Color.END}")
         return False
@@ -272,12 +272,12 @@ def capture_image():
     while True:
         ret, frame = cap.read()
 
-        # ✅ เช็คว่าอ่าน Frame ได้
+        #   เช็คว่าอ่าน Frame ได้
         if not ret or frame is None:
             print(f"{Color.RED}Error: อ่าน Frame ไม่ได้!{Color.END}")
             break
 
-        # ✅ วาด Text บอก Control บนหน้าต่างกล้อง
+        #   วาด Text บอก Control บนหน้าต่างกล้อง
         display = frame.copy()
         cv2.putText(display, "S : Capture",
                     (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
@@ -287,7 +287,7 @@ def capture_image():
         cv2.imshow("Camera Capture", display)
         key = cv2.waitKey(1) & 0xFF
 
-        # ✅ กด S หรือ s → บันทึก
+        #   กด S หรือ s → บันทึก
         if key in [ord('s'), ord('S')]:
             cv2.imwrite(save_path, frame)
 
@@ -302,7 +302,7 @@ def capture_image():
             print(f"{Color.GREEN}✔ บันทึกภาพแล้ว: {save_path}{Color.END}")
             return True
 
-        # ✅ กด Q หรือ q → ยกเลิก พร้อม feedback
+        #   กด Q หรือ q → ยกเลิก พร้อม feedback
         elif key in [ord('q'), ord('Q')]:
             print(f"{Color.YELLOW}ยกเลิกการถ่ายภาพ (กลับเมนูหลัก){Color.END}")
             break
