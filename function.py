@@ -54,7 +54,7 @@ except Exception as e:
 def send_to_esp(val_byte):
     if ser and ser.is_open:
         msg = f"LED:{val_byte}\n"
-        ser.write(msg.encode())
+        ser.write(msg.encode()) #endcode ส่งผ่าน Serial
         ser.flush()
 
 def send_to_lcd(line1, line2=""):
@@ -68,8 +68,8 @@ def send_to_lcd(line1, line2=""):
 
 # --- Set สีของ Dec , Hex , Bin ---
 def print_bases(label, char, val):
-    binary = bin(val)[2:].zfill(8)
-    hexa   = hex(val).upper().replace('0X', '0x')
+    binary = bin(val)[2:].zfill(8)                  #แปลงเป็น Binary
+    hexa   = hex(val).upper().replace('0X', '0x')   #แปลงเป็น Hex
     print(f" {label} '{Color.BOLD}{char}{Color.END}' -> "
           f"{Color.CYAN}Dec: {val:<3}{Color.END} | "
           f"{Color.YELLOW}Hex: {hexa:<4}{Color.END} | "
@@ -324,7 +324,7 @@ def main():
         elif mode == '1':
             if capture_image(): select_word_menu("input_images/captured_frame.jpg")
         elif mode == '2':
-            select_word_menu("input_images/yo.png")
+            select_word_menu("input_images/yo.png") #input path
 
 if __name__ == "__main__":
     main()
