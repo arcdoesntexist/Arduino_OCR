@@ -1,9 +1,3 @@
-จัดให้ครับ! นี่คือไฟล์ `README.md` แบบสวยงาม ครบครัน และอ่านง่าย พร้อมนำไปแปะใน Repository บน GitHub/GitLab ได้ทันทีครับ
-
----
-
-# 📄 README.md
-
 ```markdown
 # 🔍 Python OCR with Tesseract & OpenCV
 
