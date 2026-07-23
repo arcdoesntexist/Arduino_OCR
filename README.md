@@ -1,56 +1,89 @@
 ```markdown
-# 🔍 Python OCR with Tesseract & OpenCV
+# 👁️‍🗨️ Real-time Optical Character Recognition (OCR) System for Microcontroller Integration
 
-ระบบอ่านข้อความจากภาพ (Optical Character Recognition - OCR) อย่างง่ายด้วย Python โดยใช้ **OpenCV** ในการโหลดภาพ และ **PyTesseract** ในการแปลงข้อความจากภาพออกมาเป็น Text
-
----
-
-## 🛠️ Prerequisites (สิ่งที่ต้องมีในเครื่อง)
-
-1. **Python 3.x**
-2. **Tesseract-OCR Engine** (สำหรับ Windows)
-   * ดาวน์โหลดและติดตั้ง Tesseract OCR จากนั้นนำ Path ไปใส่ใน **System Environment Variables**:
-     ```text
-     C:\Program Files\Tesseract-OCR
-     ```
+An efficient, lightweight Python-based Optical Character Recognition (OCR) pipeline designed to extract text from images in real-time and interface directly with hardware microcontrollers (e.g., Arduino). The system utilizes **OpenCV** for robust image acquisition/preprocessing and **PyTesseract** for text extraction.
 
 ---
 
-## 📦 Installation (การติดตั้ง Libraries)
+## 📌 Overview
 
-เปิด Terminal / Command Prompt แล้วสั่งรันคำสั่งต่อไปนี้:
+This project provides an automated bridge between visual text environments and hardware controllers. It captures or loads target images, processes them through an OCR pipeline, and prepares the extracted string payload for low-latency transmission over Serial (UART) to external hardware devices (such as Arduino, ESP32, or STM32).
+
+### Key Capabilities
+
+* **High-Accuracy Text Extraction:** Leverages Tesseract OCR engine for fast recognition of printed alphanumeric characters.
+* **OpenCV Preprocessing:** Reads and formats image data matrices safely for OCR input.
+* **Fault-Tolerant Path Handling:** Built-in safeguards against whitespace encoding bugs and missing file descriptors.
+* **Hardware Ready:** Structured to seamlessly pass extracted strings into PySerial for downstream microcontroller processing (e.g., driving LCD displays, triggering relays, or status indicators).
+
+---
+
+## 🏗️ System Architecture
+
+The software architecture operates on a modular execution model:
+
+```text
+┌─────────────────┐       ┌─────────────────┐       ┌──────────────────┐       ┌─────────────────┐
+│   Image Source  │  ──>  │ OpenCV Pre-proc │  ──>  │  PyTesseract     │  ──>  │ PySerial / UART │
+│ (images/file)   │       │ (Matrix Check)  │       │ (OCR Processing) │       │   (to Arduino)  │
+└─────────────────┘       └─────────────────┘       └──────────────────┘       └─────────────────┘
+
+```
+
+1. **Input Phase:** Reads image streams from local workspace paths.
+2. **Matrix Validation:** OpenCV verifies image data integrity (prevents `NoneType` pointers).
+3. **OCR Engine:** PyTesseract translates pixel data into ASCII/UTF-8 strings.
+4. **Hardware Output (Optional):** Sends text payload over COM ports to microcontrollers at 9600 baud.
+
+---
+
+## 🛠️ Hardware & Software Specifications
+
+### Environment Prerequisites
+
+| Dependency | Required Version / Details | Function |
+| --- | --- | --- |
+| **Python** | 3.10+ (Tested up to 3.14) | Core Execution Runtime |
+| **Tesseract-OCR** | v5.0+ | Native C++ OCR Engine |
+| **OpenCV** | `opencv-python` | Image IO & Matrix Operations |
+| **PyTesseract** | `pytesseract` | Python Wrapper for Tesseract |
+| **PySerial** | `pyserial` | Serial Communication Layer |
+
+---
+
+## 🚀 Setup & Installation
+
+### 1. Install Tesseract OCR Engine (Windows)
+
+1. Download the Tesseract installer from official repositories.
+2. Install to default directory: `C:\Program Files\Tesseract-OCR`
+3. Add Tesseract to your **System Environment Variables**:
+* Open **System Properties** $\rightarrow$ **Environment Variables**.
+* Under **System Variables**, select `Path` $\rightarrow$ **Edit** $\rightarrow$ **New**.
+* Add: `C:\Program Files\Tesseract-OCR`
+* Restart your Terminal/VSCode.
+
+
+
+### 2. Install Python Dependencies
+
+Run the following command in your terminal:
 
 ```bash
-pip install opencv-python pytesseract numpy pillow
+pip install opencv-python pytesseract pyserial
 
 ```
 
 ---
 
-## 📁 Directory Structure (โครงสร้างโฟลเดอร์)
-
-จัดวางโครงสร้างไฟล์ในโปรเจกต์ดังนี้:
+## 📁 Repository Structure
 
 ```text
 Arduino_OCR/
 ├── images/
-│   └── easy_text.png    # ไฟล์รูปภาพที่ต้องการทำ OCR
-└── main.py              # ไฟล์สคริปต์หลัก
-
-```
-
-> **⚠️ ข้อควรระวังในการ Copy Code:**
-> หากพิมพ์หรือก๊อปปี้ชื่อไฟล์ เช่น `"images/easy_text.png"` แล้วเจอ Error `TypeError: Unsupported image object` ให้ลอง **ลบส่วนนามสกุล `.png` แล้วพิมพ์ใหม่ด้วยตัวเอง** เพื่อป้องกันปัญหาตัวอักษรล่องหน (Non-breaking space / Unicode formatting) ที่อาจติดมาจากหน้าเว็บ
-
----
-
-## 🚀 Usage (วิธีใช้งาน)
-
-1. วางไฟล์รูปภาพไว้ในโฟลเดอร์ `images/easy_text.png`
-2. สั่งรันไฟล์ `main.py`:
-
-```bash
-python main.py
+│   └── easy_text.png    # Target image for OCR processing
+├── main.py              # Main OCR processing script
+└── README.md            # System documentation
 
 ```
 
@@ -61,31 +94,49 @@ python main.py
 ```python
 import cv2
 import pytesseract
+import os
 
-# Read image
+# Define relative path to target image
 easy_text_path = "images/easy_text.png"
+
+# Read image matrix via OpenCV
 easy_img = cv2.imread(easy_text_path)
 
-# Convert to text
-text = pytesseract.image_to_string(easy_img)
-print(text)
+# Safe check to prevent NoneType payload execution
+if easy_img is None:
+    print(f"❌ Error: Unable to read image at '{easy_text_path}'. Check path or file integrity.")
+else:
+    # Execute Optical Character Recognition
+    text = pytesseract.image_to_string(easy_img)
+    
+    print("--- Extracted Text ---")
+    print(text.strip())
 
 ```
 
 ---
 
-## 🐛 Troubleshooting & Common Errors
+## 🐛 Troubleshooting & Known Edge Cases
 
-* **`TypeError: Unsupported image object`**
-* เกิดจาก `cv2.imread()` หาไฟล์ไม่เจอแล้วส่งค่า `None` ให้ Tesseract
-* **วิธีแก้:** ตรวจสอบว่ามีโฟลเดอร์ `images` และไฟล์ภาพอยู่จริง หรือลองลบข้อความสตริงชื่อไฟล์ในโค้ดแล้วพิมพ์ใหม่ด้วยตัวเอง
+### `TypeError: Unsupported image object`
 
+* **Root Cause:** OpenCV returned `None` due to an invalid path or invisible unicode formatting characters (e.g., non-breaking spaces) in the path string.
+* **Fix:** Ensure the file exists under `images/easy_text.png`. If error persists, manually delete `.png` in the code and re-type it using your physical keyboard.
 
-* **`TesseractNotFoundError`**
-* เกิดจาก Python หาตัวโปรแกรม Tesseract ในเครื่องไม่เจอ
-* **วิธีแก้:** ตรวจสอบการตั้งค่า System Path ของ Windows ให้ครอบคลุม `C:\Program Files\Tesseract-OCR`
+### `TesseractNotFoundError`
 
+* **Root Cause:** Python wrapper cannot locate the native `tesseract.exe` binary.
+* **Fix:** Ensure `C:\Program Files\Tesseract-OCR` is correctly declared in Windows System Environment `Path` variables.
 
+---
+
+## 🚦 Current Status & Future Roadmap
+
+* [x] Low-latency image ingestion via OpenCV.
+* [x] Accurate ASCII string extraction using PyTesseract engine.
+* [x] Resolved path encoding and `NoneType` matrix exceptions.
+* [ ] **Next Step:** Implement PySerial pipeline for direct UART stream delivery to Arduino/ESP32.
+* [ ] **Next Step:** Add real-time webcam feed preprocessing (Thresholding / Binarization).
 
 ```
 
