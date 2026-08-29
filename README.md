@@ -1,4 +1,3 @@
-```markdown
 # 👁️‍🗨️ Real-time Optical Character Recognition (OCR) System for Microcontroller Integration
 
 An efficient, lightweight Python-based Optical Character Recognition (OCR) pipeline designed to extract text from images in real-time and interface directly with hardware microcontrollers (e.g., Arduino). The system utilizes **OpenCV** for robust image acquisition/preprocessing and **PyTesseract** for text extraction.
@@ -138,6 +137,5 @@ else:
 * [ ] **Next Step:** Implement PySerial pipeline for direct UART stream delivery to Arduino/ESP32.
 * [ ] **Next Step:** Add real-time webcam feed preprocessing (Thresholding / Binarization).
 
-```
-
-```
+---
+Prototype : https://youtu.be/WzKdTVYKgSQ
