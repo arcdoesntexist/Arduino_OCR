@@ -128,14 +128,4 @@ else:
 * **Fix:** Ensure `C:\Program Files\Tesseract-OCR` is correctly declared in Windows System Environment `Path` variables.
 
 ---
-
-## 🚦 Current Status & Future Roadmap
-
-* [x] Low-latency image ingestion via OpenCV.
-* [x] Accurate ASCII string extraction using PyTesseract engine.
-* [x] Resolved path encoding and `NoneType` matrix exceptions.
-* [ ] **Next Step:** Implement PySerial pipeline for direct UART stream delivery to Arduino/ESP32.
-* [ ] **Next Step:** Add real-time webcam feed preprocessing (Thresholding / Binarization).
-
----
 Prototype : https://youtu.be/WzKdTVYKgSQ
